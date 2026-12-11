@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#251f21">
+<meta name="description" content="تطبيق لتعلم الإنجليزي: اختبار مستوى، دروس كلام يومي وإنجليزي المطار، دليل صوتي، واختبارات. يشتغل من غير نت.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إنجليزي">
+<title>إنجليزي بسهولة</title>
+<style>
+:root{--ink:#251f21;--ink2:#585254;--ink4:#a8a4a5;--page:#fff;--ground:#f4efec;--hair:#eae6e3;--teal:#73a89a;--teal-d:#4f8a7b;--red:#d8443f;--amber:#c98a2e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:"Segoe UI","Noto Kufi Arabic","Geeza Pro",Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--ground);border-bottom:1px solid var(--hair);padding-top:env(safe-area-inset-top)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 10px}
+.bar h1{font-size:17px;font-weight:700}
+.bar .sub{font-size:12px;color:var(--ink2);margin-top:1px}
+.lvl{flex:none;min-width:52px;text-align:center;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:6px 10px}
+.lvl.none{background:#fff;color:var(--ink2);border:1px solid var(--hair);font-weight:600}
+main{padding:12px 12px 24px;max-width:600px;margin:0 auto}
+.card{background:var(--page);border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--hair)}
+.card.tight{padding:12px}
+.t{font-size:16px;font-weight:700;margin:0 0 4px}
+.muted{color:var(--ink2);font-size:13px;margin:0}
+.hint{color:var(--ink2);font-size:12.5px;margin:6px 0 0}
+.btn{display:block;width:100%;min-height:50px;padding:0 16px;border-radius:12px;border:1px solid var(--hair);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:center}
+.btn+.btn{margin-top:8px}
+.btn-main{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn-teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn-quiet{background:none;border-color:transparent;color:var(--ink2);font-weight:600;font-size:14px;min-height:44px}
+.btn-sm{min-height:40px;font-size:14px;width:auto;padding:0 14px;display:inline-block}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.row .btn{margin-top:0}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair);background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.prog{height:8px;border-radius:999px;background:var(--hair);overflow:hidden;margin:10px 0 4px}
+.prog>i{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .25s}
+.wrapwords{background:var(--ground);border-radius:12px;padding:12px 14px;margin:8px 0 6px;font-size:19px;line-height:1.85;direction:ltr;text-align:left;cursor:pointer}
+.w{border-radius:5px;padding:1px 2px;transition:background .12s}
+.w:active,.w.flash{background:#fde9c8}
+.ar{direction:rtl;text-align:right;color:var(--ink2);font-size:13.5px;margin:2px 0 0}
+.tools{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.tool{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--hair);background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.tool.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.vrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.vrow:last-child{border-bottom:0}
+.vrow .en{font-size:17px;font-weight:600;direction:ltr;text-align:left;flex:1}
+.vrow .ar{font-size:13px;margin:0;text-align:right;flex:1}
+.say{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--hair);background:#fff;font-size:16px;cursor:pointer;color:var(--ink)}
+.say:active{background:var(--ground)}
+.opt{display:block;width:100%;min-height:52px;padding:12px 14px;margin-top:8px;border-radius:12px;border:1px solid var(--hair);background:#fff;color:var(--ink);font:inherit;font-size:15px;text-align:right;cursor:pointer}
+.opt.ok{border-color:var(--teal);background:#eef6f3;font-weight:700}
+.opt.no{border-color:var(--red);background:#fdeeed}
+.opt.ltr{direction:ltr;text-align:left}
+.opt:disabled{opacity:1;cursor:default}
+.fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;background:var(--ground)}
+.fb.ok{background:#eef6f3;color:#2f6a5c}
+.fb.no{background:#fdeeed;color:#9c2f2b}
+.lrow{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--hair)}
+.lrow:last-child{border-bottom:0}
+.who{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.lbody{flex:1;min-width:0}
+.lbody .en{direction:ltr;text-align:left;font-size:15.5px;font-weight:600}
+.lesson{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;font:inherit;color:inherit;text-align:right}
+.lesson:last-child{border-bottom:0}
+.lesson .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ground);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--ink2)}
+.lesson.done .n{background:var(--teal);color:#fff}
+.lesson .tt{flex:1;min-width:0}
+.lesson .tt b{display:block;font-size:15px}
+.lesson .tt span{font-size:12px;color:var(--ink2)}
+.lesson .sc{flex:none;font-size:12px;color:var(--ink2);font-weight:700}
+.seg{display:flex;gap:6px;overflow:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch}
+.seg button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--hair);background:#fff;color:var(--ink2);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg button.done{color:var(--teal-d);border-color:#cfe4dd}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:rgba(244,239,236,.97);border-top:1px solid var(--hair);padding-bottom:env(safe-area-inset-bottom);display:flex}
+.nav button{flex:1;min-height:60px;border:0;background:none;font:inherit;font-size:12px;color:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.nav button i{font-size:19px;font-style:normal;line-height:1}
+.nav button.on{color:var(--ink);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;font-size:13.5px;padding:10px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;max-width:88vw;text-align:center;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.mic{background:var(--teal);border-color:var(--teal);color:#fff}
+.mic.rec{background:var(--red);border-color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:700}
+select,input[type=range]{font:inherit}
+select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--hair);background:#fff;padding:0 10px;color:var(--ink)}
+.stars{letter-spacing:2px;color:var(--amber)}
+.big{font-size:22px;font-weight:700;margin:2px 0 6px}
+.center{text-align:center}
+@media(prefers-color-scheme:dark){html,body{background:var(--ground)}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <div>
+      <h1 id="hTitle">إنجليزي بسهولة</h1>
+      <div class="sub" id="hSub">اتعلم إنجليزي الكلام اليومي وإنجليزي المطار</div>
+    </div>
+    <div class="lvl none" id="hLvl">مستواك؟</div>
+  </div>
+</header>
+<main id="main"></main>
+<nav class="nav" id="nav">
+  <button data-a="tab" data-tab="learn" class="on"><i>📚</i>تعلّم</button>
+  <button data-a="tab" data-tab="progress"><i>📈</i>تقدّمي</button>
+  <button data-a="tab" data-tab="settings"><i>⚙️</i>إعدادات</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
