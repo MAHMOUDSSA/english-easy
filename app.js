@@ -50,6 +50,18 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  function ico(name, size) {
+    var s = size || 17;
+    var P = {
+      play: '<path d="M8 5.5v13l11-6.5z"/>',
+      slow: '<circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.4V12l3.1 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      mic: '<rect x="9" y="3.2" width="6" height="10.6" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0012.8 0M12 17.8v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+      stop: '<rect x="6.6" y="6.6" width="10.8" height="10.8" rx="2"/>',
+      speaker: '<path d="M4 9.2h3.4L13 5v14l-5.6-4.2H4z"/><path d="M16.3 8.7a4.7 4.7 0 010 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+      refresh: '<path d="M5 12a7 7 0 0111.9-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M17.4 3.4v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M19 12a7 7 0 01-11.9 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M6.6 20.6v-5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>'
+    };
+    return '<svg class="i" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">' + (P[name] || '') + '</svg>';
+  }
   function lvInfo(id) {
     for (var i = 0; i < D.levels.length; i++) if (D.levels[i].id === id) return D.levels[i];
     return null;
@@ -175,7 +187,7 @@
   function viewWelcome() {
     return '' +
       '<div class="card center">' +
-        '<div class="big">أهلاً 👋</div>' +
+        '<div class="big">أهلاً</div>' +
         '<p class="muted">تطبيق يعلّمك إنجليزي الكلام اليومي وإنجليزي الشغل في المطار، بالصوت والاختبارات، وكل حاجة على تليفونك.</p>' +
       '</div>' +
       '<div class="card">' +
@@ -272,7 +284,7 @@
         '<p class="hint">سؤال ' + (p.n + 1) + ' من ١٠ · ' + esc(lvInfo(p.level).ar) + '</p>' +
         '<div class="t" style="margin-top:10px">' + esc(q.q) + '</div>';
     if (q.type === 'listen') {
-      h += '<button class="tool" data-a="say" data-t="' + esc(q.audio || '') + '" style="margin-top:8px">▶️ اسمع</button>';
+      h += '<button class="tool" data-a="say" data-t="' + esc(q.audio || '') + '" style="margin-top:8px">' + ico("play") + ' <span>اسمع</span></button>';
     }
     h += '</div><div class="card">';
     for (var i = 0; i < p.opts.length; i++) {
@@ -308,8 +320,8 @@
     var reviewable = D.lessons.filter(function (l) { return state.lessons[l.id] && state.lessons[l.id].done; });
     if (reviewable.length) {
       h += '<div class="card tight"><div class="row">' +
-        '<button class="btn" data-a="review">🔁 مراجعة سريعة</button>' +
-        '<button class="btn" data-a="tab" data-tab="progress">📈 تقدّمي</button>' +
+        '<button class="btn" data-a="review">' + ico("refresh") + ' <span>مراجعة سريعة</span></button>' +
+        '<button class="btn" data-a="tab" data-tab="progress"><span>تقدّمي</span></button>' +
         '</div><p class="hint">المراجعة بتجيب أسئلة من الدروس اللي خلصتها.</p></div>';
     }
     h += '<div class="card">';
@@ -374,14 +386,14 @@
 
   function stepVocab(l) {
     var h = '<div class="card"><div class="t">هدف الدرس</div><p class="muted">' + esc(l.goal) + '</p>' +
-      '<p class="hint">دوس على 🔊 عشان تسمع الكلمة. جرّب تقولها ورا الصوت.</p></div>';
+      '<p class="hint">دوس على زر الصوت جنب الكلمة عشان تسمعها. جرّب تقولها ورا الصوت.</p></div>';
     h += '<div class="card">';
     l.vocab.forEach(function (v) {
       h += '<div class="vrow">' +
         '<div class="en">' + esc(v.en) + '</div>' +
         '<div style="flex:1;min-width:0"><div class="ar">' + esc(v.ar) + '</div>' +
         (v.say ? '<div class="hint" style="margin:0">نطقها: ' + esc(v.say) + '</div>' : '') + '</div>' +
-        '<button class="say" data-a="say" data-t="' + esc(v.en) + '">🔊</button>' +
+        '<button class="say" aria-label="اسمع" data-a="say" data-t="' + esc(v.en) + '">' + ico("speaker", 19) + '</button>' +
         '</div>';
     });
     h += '</div>';
@@ -389,15 +401,15 @@
   }
 
   function stepSentences(l) {
-    var h = '<div class="card tight"><p class="hint" style="margin:0">دوس على أي كلمة تسمعها لوحدها، ودوس على الجملة نفسها تسمعها كلها. 🐢 بتسمعها ببطء.</p></div>';
+    var h = '<div class="card tight"><p class="hint" style="margin:0">دوس على أي كلمة تسمعها لوحدها، ودوس على الجملة نفسها تسمعها كلها. زر «ببطء» بيقراها لك على مهلك.</p></div>';
     l.sentences.forEach(function (s, i) {
       h += '<div class="card">' +
         '<div class="wrapwords" data-a="say-sent" data-t="' + esc(s.en) + '">' + wordsHTML(s.en) + '</div>' +
         (state.settings.showAr ? '<p class="ar">' + esc(s.ar) + '</p>' : '') +
         '<div class="tools">' +
-          '<button class="tool" data-a="say" data-t="' + esc(s.en) + '">▶️ اسمع</button>' +
-          '<button class="tool" data-a="say-slow" data-t="' + esc(s.en) + '">🐢 ببطء</button>' +
-          '<button class="tool mic" data-a="mic" data-t="' + esc(s.en) + '" data-out="spk-s' + i + '">🎤 قولها</button>' +
+          '<button class="tool" data-a="say" data-t="' + esc(s.en) + '">' + ico("play") + ' <span>اسمع</span></button>' +
+          '<button class="tool" data-a="say-slow" data-t="' + esc(s.en) + '">' + ico("slow") + ' <span>ببطء</span></button>' +
+          '<button class="tool mic" data-a="mic" data-t="' + esc(s.en) + '" data-out="spk-s' + i + '">' + ico("mic") + ' <span>قولها</span></button>' +
         '</div>' +
         '<div id="spk-s' + i + '"></div>' +
       '</div>';
@@ -411,8 +423,8 @@
       '<div class="t">' + esc(d.title) + '</div>' +
       '<p class="hint">دي الجمل اللي هتسمعها في الشغل. اسمع الحوار كله مرة، وبعدين اسمع جملة جملة.</p>' +
       '<div class="tools" style="margin-top:10px">' +
-        '<button class="tool" data-a="play-all">▶️ شغّل الحوار كله</button>' +
-        '<button class="tool" data-a="stop">⏹ وقف</button>' +
+        '<button class="tool" data-a="play-all">' + ico("play") + ' <span>شغّل الحوار كله</span></button>' +
+        '<button class="tool" data-a="stop">' + ico("stop") + ' <span>وقف</span></button>' +
       '</div></div>';
     h += '<div class="card">';
     d.lines.forEach(function (x) {
@@ -421,8 +433,8 @@
         '<div class="lbody">' +
           '<div class="wrapwords" style="margin:0;padding:8px 10px;font-size:16px" data-a="say-sent" data-t="' + esc(x.en) + '">' + wordsHTML(x.en) + '</div>' +
           '<div class="ar">' + esc(x.ar) + '</div>' +
-          '<div class="tools"><button class="tool" data-a="say" data-t="' + esc(x.en) + '">▶️ اسمع</button>' +
-          '<button class="tool" data-a="say-slow" data-t="' + esc(x.en) + '">🐢 ببطء</button></div>' +
+          '<div class="tools"><button class="tool" data-a="say" data-t="' + esc(x.en) + '">' + ico("play") + ' <span>اسمع</span></button>' +
+          '<button class="tool" data-a="say-slow" data-t="' + esc(x.en) + '">' + ico("slow") + ' <span>ببطء</span></button></div>' +
         '</div></div>';
     });
     h += '</div>';
@@ -441,8 +453,8 @@
         '<div class="wrapwords" data-a="say-sent" data-t="' + esc(s.en) + '">' + wordsHTML(s.en) + '</div>' +
         '<p class="ar">' + esc(s.ar) + '</p>' +
         '<div class="tools">' +
-          '<button class="tool" data-a="say" data-t="' + esc(s.en) + '">▶️ اسمع الأول</button>' +
-          '<button class="tool mic" data-a="mic" data-t="' + esc(s.en) + '" data-out="spk-p' + i + '">🎤 اتكلم</button>' +
+          '<button class="tool" data-a="say" data-t="' + esc(s.en) + '">' + ico("play") + ' <span>اسمع الأول</span></button>' +
+          '<button class="tool mic" data-a="mic" data-t="' + esc(s.en) + '" data-out="spk-p' + i + '">' + ico("mic") + ' <span>اتكلم</span></button>' +
         '</div>' +
         '<div id="spk-p' + i + '"></div>' +
       '</div>';
@@ -507,7 +519,7 @@
       '<div class="prog"><i style="width:' + Math.round((q.i / q.items.length) * 100) + '%"></i></div>' +
       '<p class="hint">سؤال ' + (q.i + 1) + ' من ' + q.items.length + '</p>';
     if (item.type === 'listen') {
-      h2 += '<button class="tool" data-a="say" data-t="' + esc(item.audio || '') + '">▶️ اسمع</button>';
+      h2 += '<button class="tool" data-a="say" data-t="' + esc(item.audio || '') + '">' + ico("play") + ' <span>اسمع</span></button>';
     }
     h2 += '<div class="t" style="margin-top:8px">' + esc(item.q) + '</div></div>';
     h2 += '<div class="card">';
@@ -530,7 +542,7 @@
   function viewReview() {
     return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">' +
       '<button class="btn btn-quiet btn-sm" data-a="close-review" style="flex:none">→ رجوع</button>' +
-      '<div style="flex:1"><div style="font-weight:700">🔁 مراجعة سريعة</div>' +
+      '<div style="flex:1"><div style="font-weight:700">مراجعة سريعة</div>' +
       '<div class="hint" style="margin:0">أسئلة من الدروس اللي خلصتها</div></div></div>' + quizHTML(ui.review);
   }
 
@@ -549,7 +561,7 @@
       '<div class="kv"><span>دروس خلصتها</span><b>' + done + ' من ' + total + '</b></div>' +
       '<div class="kv"><span>متوسط نتايج الاختبارات</span><b>' + avg + '%</b></div>' +
       '<div class="kv"><span>أحسن نتيجة</span><b>' + best + '%</b></div>' +
-      '<div class="kv"><span>أيام متتابعة</span><b>' + (state.streak.count || 0) + ' 🔥</b></div>' +
+      '<div class="kv"><span>أيام متتابعة</span><b>' + (state.streak.count || 0) + ' يوم</b></div>' +
       '</div>';
     h += '<div class="card">';
     D.levels.forEach(function (level) {
@@ -633,7 +645,7 @@
     r.lang = 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
     rec = r;
     var orig = btn.innerHTML, finished = false;
-    btn.innerHTML = '🎙️ بيسمع…'; btn.classList.add('rec');
+    btn.innerHTML = 'بيسمع…'; btn.classList.add('rec');
     function cleanup() { btn.innerHTML = orig; btn.classList.remove('rec'); if (rec === r) rec = null; }
     r.onresult = function (ev) {
       var txt = '';
