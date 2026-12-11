@@ -15,7 +15,7 @@
 :root{--ink:#251f21;--ink2:#585254;--ink4:#a8a4a5;--page:#fff;--ground:#f4efec;--hair:#eae6e3;--teal:#73a89a;--teal-d:#4f8a7b;--red:#d8443f;--amber:#c98a2e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:"Segoe UI","Noto Kufi Arabic","Geeza Pro",Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
-body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 h1,h2,h3{margin:0}
 .bar{position:sticky;top:0;z-index:5;background:var(--ground);border-bottom:1px solid var(--hair);padding-top:env(safe-area-inset-top)}
 .bar-in{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 10px}
@@ -23,7 +23,7 @@ h1,h2,h3{margin:0}
 .bar .sub{font-size:12px;color:var(--ink2);margin-top:1px}
 .lvl{flex:none;min-width:52px;text-align:center;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:6px 10px}
 .lvl.none{background:#fff;color:var(--ink2);border:1px solid var(--hair);font-weight:600}
-main{padding:12px 12px 24px;max-width:600px;margin:0 auto}
+main{padding:12px 12px 28px;max-width:600px;margin:0 auto}
 .card{background:var(--page);border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--hair)}
 .card.tight{padding:12px}
 .t{font-size:16px;font-weight:700;margin:0 0 4px}
@@ -86,7 +86,7 @@ main{padding:12px 12px 24px;max-width:600px;margin:0 auto}
 .nav button{flex:1;min-height:60px;border:0;background:none;font:inherit;font-size:12px;color:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 .nav button i{font-size:19px;font-style:normal;line-height:1}
 .nav button.on{color:var(--ink);font-weight:700}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;font-size:13.5px;padding:10px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;max-width:88vw;text-align:center;z-index:20}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;font-size:13.5px;padding:10px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;max-width:88vw;text-align:center;z-index:20}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .mic{background:var(--teal);border-color:var(--teal);color:#fff}
 .mic.rec{background:var(--red);border-color:var(--red);animation:pulse 1s infinite}
@@ -97,6 +97,9 @@ main{padding:12px 12px 24px;max-width:600px;margin:0 auto}
 select,input[type=range]{font:inherit}
 select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--hair);background:#fff;padding:0 10px;color:var(--ink)}
 .stars{letter-spacing:2px;color:var(--amber)}
+.i{display:inline-block;vertical-align:-3px;flex:none}
+.nav button .i{display:block}
+
 .big{font-size:22px;font-weight:700;margin:2px 0 6px}
 .center{text-align:center}
 @media(prefers-color-scheme:dark){html,body{background:var(--ground)}}
@@ -114,9 +117,9 @@ select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--hair
 </header>
 <main id="main"></main>
 <nav class="nav" id="nav">
-  <button data-a="tab" data-tab="learn" class="on"><i>📚</i>تعلّم</button>
-  <button data-a="tab" data-tab="progress"><i>📈</i>تقدّمي</button>
-  <button data-a="tab" data-tab="settings"><i>⚙️</i>إعدادات</button>
+  <button data-a="tab" data-tab="learn" class="on"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4.6h9.2A2.4 2.4 0 0116.6 7v12.4H7.4A2.4 2.4 0 015 17V4.6z"/><path d="M5 17a2.4 2.4 0 012.4-2.4h9.2"/></svg>تعلّم</button>
+  <button data-a="tab" data-tab="progress"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 19.4h16"/><path d="M7.2 19V12.6M12 19V6.4M16.8 19v-8.4"/></svg>تقدّمي</button>
+  <button data-a="tab" data-tab="settings"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.4v2.4M12 18.2v2.4M4.6 7.7l2.1 1.2M17.3 15.1l2.1 1.2M4.6 16.3l2.1-1.2M17.3 8.9l2.1-1.2"/></svg>إعدادات</button>
 </nav>
 <div class="toast" id="toast"></div>
 <script src="data.js"></script>
