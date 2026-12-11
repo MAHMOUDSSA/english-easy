@@ -446,6 +446,7 @@
     var h = '<div class="card"><div class="t">تدريب النطق</div>' +
       '<p class="muted">اقرا الجملة بصوت واضح، والتطبيق يقولك قريبة من الصح ولا لأ.</p>' +
       '<div class="fb">التحدث محتاج نت: المتصفح بيبعت صوتك للسيرفر بتاعه عشان يفهم الكلام. باقي التطبيق شغال من غير نت.</div>' +
+      '<p class="hint">أول مرة هيسألك المتصفح تسمح بالمايك، اضغط «اسمح». ولو المايك مش بيفتح، هتلاقي جوه الرسالة خطوات الحل وزرار «جرّب المايك تاني».</p>' +
       (SR ? '' : '<div class="fb no">المتصفح ده مش بيدعم الكلام. افتح التطبيق في Chrome عشان تدريب النطق يشتغل.</div>') +
       '</div>';
     l.sentences.forEach(function (s, i) {
@@ -634,11 +635,46 @@
       (miss.length ? '<span style="display:block;margin-top:4px">كلمات ناقصة: <b style="direction:ltr;display:inline-block">' + esc(miss.join(', ')) + '</b></span>' : '') +
       '</div>';
   }
-  function startMic(btn) {
-    var target = btn.getAttribute('data-t');
-    var out = document.getElementById(btn.getAttribute('data-out'));
+  var micOk = false;
+  function micErrorText(name) {
+    var M = {
+      NotAllowedError: 'الإذن مقفول: المتصفح رافض يفتح المايك للتطبيق ده.',
+      PermissionDeniedError: 'الإذن مقفول: المتصفح رافض يفتح المايك للتطبيق ده.',
+      'not-allowed': 'الإذن مقفول: المتصفح رافض يفتح المايك للتطبيق ده.',
+      'service-not-allowed': 'خدمة الكلام مقفولة في المتصفح أو مش مسموحة للتطبيق ده.',
+      NotFoundError: 'مفيش مايك في التليفون، أو المتصفح مش لاقيه.',
+      DevicesNotFoundError: 'مفيش مايك في التليفون، أو المتصفح مش لاقيه.',
+      'audio-capture': 'المتصفح مش لاقي مايك شغال.',
+      NotReadableError: 'المايك مشغول بتطبيق تاني أو النظام مش سايبه.',
+      TrackStartError: 'المايك مشغول بتطبيق تاني أو النظام مش سايبه.',
+      SecurityError: 'المتصفح رافض المايك على الصفحة دي لأسباب أمان.',
+      AbortError: 'حصلت مشكلة والمتصفح وقف تشغيل المايك.',
+      OverconstrainedError: 'إعدادات المايك مش مناسبة للتليفون.',
+      TypeError: 'المتصفح ده مش بيدعم المايك.'
+    };
+    return M[name] || 'المتصفح مش قادر يفتح المايك.';
+  }
+  var micSoft = {
+    network: 'التحدث محتاج نت عشان المتصفح يفهم كلامك. جرّب والنت شغال، أو اسمع الجملة وكرّرها لوحدك.',
+    NetworkError: 'التحدث محتاج نت عشان المتصفح يفهم كلامك.',
+    'no-speech': 'مسموعش حاجة. قرّب المايك من بقك وجرّب تاني.',
+    aborted: 'التسجيل اتوقف. جرّب تاني.'
+  };
+  function micHelpHTML(name, target, outId) {
+    return '<div class="fb no" style="text-align:right">' +
+      '<b>' + esc(micErrorText(name)) + '</b>' +
+      '<span style="display:block;font-size:11px;opacity:.7;margin-top:2px;direction:ltr;text-align:left">' + esc(name || 'unknown') + '</span>' +
+      '<div style="font-size:12.5px;margin-top:6px">إزاي تفتحه:</div>' +
+      '<ol style="margin:6px 0 0;padding-inline-start:18px;line-height:1.75;font-size:13px">' +
+      '<li>اضغط مطوّل على أيقونة التطبيق على الشاشة ← «معلومات التطبيق» ← «الأذونات» ← «الميكروفون» ← «اسمح».</li>' +
+      '<li>ولو مش لاقيها: افتح نفس الرابط في Chrome، دوس على علامة القفل جنب العنوان ← «أذونات الموقع» ← «الميكروفون» ← «اسمح»، وبعدين ارجع للتطبيق.</li>' +
+      '<li>ولو لسه مقفول: إعدادات التليفون ← التطبيقات ← Chrome ← الأذونات ← الميكروفون ← اسمح.</li>' +
+      '</ol>' +
+      '<button class="tool mic" data-a="mic-retry" data-t="' + esc(target || '') + '" data-out="' + esc(outId || '') + '" style="margin-top:10px">جرّب المايك تاني</button>' +
+      '</div>';
+  }
+  function runRecognition(btn, target, out, outId) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { if (out) out.innerHTML = '<div class="fb no">المتصفح ده مش بيدعم الكلام. افتح التطبيق في Chrome.</div>'; return; }
     if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
     stopSpeech();
     var r = new SR();
@@ -656,17 +692,33 @@
     };
     r.onerror = function (ev) {
       cleanup();
-      var m = 'مش سامعك. جرّب تاني.';
-      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') m = 'الميكروفون مقفول. اسمح للمتصفح يستخدم الميكروفون.';
-      else if (ev.error === 'network') m = 'التحدث محتاج نت. لو مفيش نت، اسمع الجملة وكرّرها لوحدك.';
-      else if (ev.error === 'no-speech') m = 'مسموعش حاجة. قرّب الميكروفون وجرّب تاني.';
-      if (out) out.innerHTML = '<div class="fb no">' + m + '</div>';
+      var code = String((ev && ev.error) || 'Error');
+      if (!out) return;
+      if (micSoft[code]) out.innerHTML = '<div class="fb no">' + micSoft[code] + '</div>';
+      else out.innerHTML = micHelpHTML(code, target, outId);
     };
     r.onend = function () {
       cleanup();
       if (!finished && out && !out.innerHTML) out.innerHTML = '<div class="fb">مفيش كلام وصل. جرّب تاني.</div>';
     };
-    try { r.start(); } catch (e) { cleanup(); }
+    try { r.start(); } catch (e) { cleanup(); if (out) out.innerHTML = micHelpHTML('AbortError', target, outId); }
+  }
+  function startMic(btn) {
+    var target = btn.getAttribute('data-t');
+    var outId = btn.getAttribute('data-out');
+    var out = document.getElementById(outId);
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { if (out) out.innerHTML = micHelpHTML('TypeError', target, outId); return; }
+    if (micOk || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { runRecognition(btn, target, out, outId); return; }
+    if (out) out.innerHTML = '<div class="fb">بيفتح المايك… لو ظهر سؤال من المتصفح اضغط «اسمح».</div>';
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      micOk = true;
+      try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      runRecognition(btn, target, out, outId);
+    }).catch(function (err) {
+      var name = String((err && (err.name || err.code)) || 'Error');
+      if (out) out.innerHTML = micHelpHTML(name, target, outId);
+    });
   }
 
   /* ---------- الأحداث ---------- */
@@ -720,6 +772,7 @@
         break;
       case 'stop': stopSpeech(); break;
       case 'mic': startMic(el); break;
+      case 'mic-retry': startMic(el); break;
       case 'qopt': answerQuiz(i); break;
       case 'qnext': nextQuiz(); break;
       case 'retry-quiz':
