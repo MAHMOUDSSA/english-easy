@@ -635,13 +635,12 @@
       (miss.length ? '<span style="display:block;margin-top:4px">كلمات ناقصة: <b style="direction:ltr;display:inline-block">' + esc(miss.join(', ')) + '</b></span>' : '') +
       '</div>';
   }
-  var micOk = false;
   function micErrorText(name) {
     var M = {
-      NotAllowedError: 'الإذن مقفول: المتصفح رافض يفتح المايك للتطبيق ده.',
-      PermissionDeniedError: 'الإذن مقفول: المتصفح رافض يفتح المايك للتطبيق ده.',
-      'not-allowed': 'الإذن مقفول: المتصفح رافض يفتح المايك للتطبيق ده.',
-      'service-not-allowed': 'خدمة الكلام مقفولة في المتصفح أو مش مسموحة للتطبيق ده.',
+      NotAllowedError: 'المتصفح رافض يفتح المايك للتطبيق ده.',
+      PermissionDeniedError: 'المتصفح رافض يفتح المايك للتطبيق ده.',
+      'not-allowed': 'المتصفح رافض يفتح المايك للتطبيق ده.',
+      'service-not-allowed': 'المتصفح رافض خدمة الكلام.',
       NotFoundError: 'مفيش مايك في التليفون، أو المتصفح مش لاقيه.',
       DevicesNotFoundError: 'مفيش مايك في التليفون، أو المتصفح مش لاقيه.',
       'audio-capture': 'المتصفح مش لاقي مايك شغال.',
@@ -657,23 +656,37 @@
   var micSoft = {
     network: 'التحدث محتاج نت عشان المتصفح يفهم كلامك. جرّب والنت شغال، أو اسمع الجملة وكرّرها لوحدك.',
     NetworkError: 'التحدث محتاج نت عشان المتصفح يفهم كلامك.',
+    'language-not-supported': 'خدمة الكلام في المتصفح مش بتدعم الإنجليزي على التليفون ده. جرّب تحديث Chrome.',
     'no-speech': 'مسموعش حاجة. قرّب المايك من بقك وجرّب تاني.',
     aborted: 'التسجيل اتوقف. جرّب تاني.'
   };
-  function micHelpHTML(name, target, outId) {
+  function micBlock(kind, name, target, outId) {
+    var head, steps;
+    if (kind === 'service') {
+      head = 'المايك شغال، بس المتصفح رافض خدمة الكلام جوه التطبيق المتثبت على الشاشة. الحل إنك تجرّب من Chrome نفسه.';
+      steps = '<li>افتح Chrome واكتب العنوان: mahmoudssa.github.io/english-easy وجرّب المايك من هناك.</li>' +
+        '<li>ولو عايز تفضل على التطبيق: اقفله من قايمة التطبيقات المفتوحة وافتحه تاني وجرّب.</li>' +
+        '<li>ولو لسه: إعدادات التليفون ← التطبيقات ← التطبيق ← الأذونات ← الميكروفون ← اسمح.</li>';
+    } else if (kind === 'nodevice') {
+      head = 'مفيش مايك شغال، أو المتصفح مش لاقيه.';
+      steps = '<li>اتأكد إن مفيش سماعة أو وصلة سلكية واخدة المايك.</li>' +
+        '<li>إعدادات التليفون ← التطبيقات ← Chrome ← الأذونات ← الميكروفون ← اسمح.</li>' +
+        '<li>جرّب تسجّل صوت من تطبيق تاني (مسجّل الصوت) عشان تعرف المايك شغال ولا لأ.</li>';
+    } else {
+      head = micErrorText(name);
+      steps = '<li>اضغط مطوّل على أيقونة التطبيق على الشاشة ← «معلومات التطبيق» ← «الأذونات» ← «الميكروفون» ← «اسمح».</li>' +
+        '<li>ولو مش لاقيها: افتح نفس الرابط في Chrome، دوس على علامة القفل جنب العنوان ← «أذونات الموقع» ← «الميكروفون» ← «اسمح»، وبعدين ارجع للتطبيق.</li>' +
+        '<li>ولو لسه مقفول: إعدادات التليفون ← التطبيقات ← Chrome ← الأذونات ← الميكروفون ← اسمح.</li>';
+    }
     return '<div class="fb no" style="text-align:right">' +
-      '<b>' + esc(micErrorText(name)) + '</b>' +
-      '<span style="display:block;font-size:11px;opacity:.7;margin-top:2px;direction:ltr;text-align:left">' + esc(name || 'unknown') + '</span>' +
-      '<div style="font-size:12.5px;margin-top:6px">إزاي تفتحه:</div>' +
-      '<ol style="margin:6px 0 0;padding-inline-start:18px;line-height:1.75;font-size:13px">' +
-      '<li>اضغط مطوّل على أيقونة التطبيق على الشاشة ← «معلومات التطبيق» ← «الأذونات» ← «الميكروفون» ← «اسمح».</li>' +
-      '<li>ولو مش لاقيها: افتح نفس الرابط في Chrome، دوس على علامة القفل جنب العنوان ← «أذونات الموقع» ← «الميكروفون» ← «اسمح»، وبعدين ارجع للتطبيق.</li>' +
-      '<li>ولو لسه مقفول: إعدادات التليفون ← التطبيقات ← Chrome ← الأذونات ← الميكروفون ← اسمح.</li>' +
-      '</ol>' +
-      '<button class="tool mic" data-a="mic-retry" data-t="' + esc(target || '') + '" data-out="' + esc(outId || '') + '" style="margin-top:10px">جرّب المايك تاني</button>' +
+      '<b>' + esc(head) + '</b>' +
+      '<span style="display:block;font-size:11px;opacity:.7;margin-top:2px;direction:ltr;text-align:left">' + esc(name || '') + '</span>' +
+      '<details style="margin-top:8px"><summary class="tool" style="display:inline-flex;list-style:none">افتح الإعدادات</summary>' +
+      '<ol style="margin:8px 0 0;padding-inline-start:18px;line-height:1.75;font-size:13px">' + steps + '</ol></details>' +
+      '<button class="tool mic" data-a="mic-retry" data-t="' + esc(target || '') + '" data-out="' + esc(outId || '') + '" style="margin-top:10px">جرّب تاني</button>' +
       '</div>';
   }
-  function runRecognition(btn, target, out, outId) {
+  function runRecognition(btn, target, out, outId, micGranted) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
     stopSpeech();
@@ -694,30 +707,31 @@
       cleanup();
       var code = String((ev && ev.error) || 'Error');
       if (!out) return;
-      if (micSoft[code]) out.innerHTML = '<div class="fb no">' + micSoft[code] + '</div>';
-      else out.innerHTML = micHelpHTML(code, target, outId);
+      if (micSoft[code]) { out.innerHTML = '<div class="fb no">' + micSoft[code] + '</div>'; return; }
+      var serviceish = (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture');
+      out.innerHTML = micBlock(micGranted && serviceish ? 'service' : 'perm', code, target, outId);
     };
     r.onend = function () {
       cleanup();
       if (!finished && out && !out.innerHTML) out.innerHTML = '<div class="fb">مفيش كلام وصل. جرّب تاني.</div>';
     };
-    try { r.start(); } catch (e) { cleanup(); if (out) out.innerHTML = micHelpHTML('AbortError', target, outId); }
+    try { r.start(); } catch (e) { cleanup(); if (out) out.innerHTML = micBlock('perm', 'AbortError', target, outId); }
   }
   function startMic(btn) {
     var target = btn.getAttribute('data-t');
     var outId = btn.getAttribute('data-out');
     var out = document.getElementById(outId);
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { if (out) out.innerHTML = micHelpHTML('TypeError', target, outId); return; }
-    if (micOk || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { runRecognition(btn, target, out, outId); return; }
+    if (!SR) { if (out) out.innerHTML = micBlock('service', 'SpeechRecognition غير مدعوم', target, outId); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { runRecognition(btn, target, out, outId, false); return; }
     if (out) out.innerHTML = '<div class="fb">بيفتح المايك… لو ظهر سؤال من المتصفح اضغط «اسمح».</div>';
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      micOk = true;
       try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-      runRecognition(btn, target, out, outId);
+      runRecognition(btn, target, out, outId, true);
     }).catch(function (err) {
       var name = String((err && (err.name || err.code)) || 'Error');
-      if (out) out.innerHTML = micHelpHTML(name, target, outId);
+      var kind = /NotFound|DevicesNotFound|Overconstrained/.test(name) ? 'nodevice' : 'perm';
+      if (out) out.innerHTML = micBlock(kind, name, target, outId);
     });
   }
 
